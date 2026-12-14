@@ -1,8 +1,26 @@
-# Products Scraper
+# Products
 
-Unified product scraper for Temu, Gumtree, and AliExpress, plus a scenario-based Gumtree crawler. One codebase with configurable company targets. Upload to one or multiple companies.
+A **manual** product-sourcing tool for South African retail suppliers. You open a supplier site yourself, find a product, and save it (a floating **Save** button or Ctrl+Shift+S in the browser Playwright opens). Saved products land in each supplier's `scraped/products.json`, where you review and edit name, price, cost and images in the web UI before uploading them to a Django CRM company via its API. Nothing is crawled or uploaded unless you start it.
 
-**Full guide:** [docs/PRODUCT_SCRAPERS.md](../docs/PRODUCT_SCRAPERS.md)
+Components, all started by you:
+
+- **Flask web UI** (`app.py`, http://127.0.0.1:5001): Dashboard, Scrape, Edit, Upload, plus an Orders page (Courier Guy).
+- **Browse-and-save sessions** (Temu, Gumtree, Loot and many other retailers): a headed browser opens, you browse and save products.
+- **AliExpress**: you list product URLs in `aliexpress/urls.txt` and the tool visits them.
+- **CLI**: `python -m products scrape <supplier>` and `list-suppliers`.
+- **Optional Gumtree, Makro and Junk Mail crawler pages** (described below): saved searches you run from the UI with **Run now**. Their background schedulers are **off** unless you set `GUMTREE_CRAWLER_SCHEDULER`, `MAKRO_CRAWLER_SCHEDULER` or `JUNKMAIL_CRAWLER_SCHEDULER` to `1`.
+
+One codebase with configurable company targets (one or several companies per upload).
+
+**Supplier session setup:** [docs/SUPPLIER_SESSIONS.md](docs/SUPPLIER_SESSIONS.md)
+
+## Status and known issues
+
+- Last code change was in June 2026. **Nothing has been re-run against the live supplier sites since**, so page selectors for Temu, Gumtree, AliExpress and the other suppliers may be stale. Expect to fix selectors per supplier when a save or extract comes back empty (use `SCRAPER_DEBUG=1`, see "Debugging extraction").
+- The old link to `docs/PRODUCT_SCRAPERS.md` pointed outside this repo (it lived in the parent new-crm repo) and has been removed. Some paths and commands below still assume this folder sits inside the new-crm repo (`python -m products ...` is run from the parent folder).
+- `app.py` (about 6,000 lines) and `edit_products.py` are large and hard to maintain. `python app.py` listens on 0.0.0.0, so run it on a trusted network only.
+- Tests: `pip install -r requirements-dev.txt` then `python -m pytest shared junkmail_crawler` (35 tests, no network). There are no tests for the individual scrapers.
+- Temu and Gumtree actively block bots; the headed browser plus saved session approach is fragile.
 
 ---
 
@@ -25,7 +43,7 @@ Dependencies (including `requests` for manual product saves) live in **`.venv`**
 
 ## Supplier Selection
 
-**Select the supplier before starting a scrape.** The web UI and CLI support all registered suppliers, including Temu, Gumtree, AliExpress, and Nativechild.
+**Select the supplier before starting a session.** The web UI and CLI support all registered suppliers, including Temu, Gumtree, AliExpress, and Nativechild.
 
 ### Web UI
 

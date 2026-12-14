@@ -50,3 +50,10 @@ Thumbs.db
 # Logs
 *.log
 logs/
+
+# Coverage / local DBs
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+makro_crawler/makro_crawler.db

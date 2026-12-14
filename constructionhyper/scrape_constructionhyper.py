@@ -96,7 +96,7 @@ def extract_product_data(page, debug: bool = False) -> dict | None:
 
                 let warranty = null;
                 const descStr = desc || '';
-                const wMatch = descStr.match(/[Ww]arranty[:\s]+([^.\\n]+)/);
+                const wMatch = descStr.match(/[Ww]arranty[:\\s]+([^.\\n]+)/);
                 if (wMatch) warranty = wMatch[1].trim();
 
                 return { goodsName: title, salePrice: price, gallery, desc, warranty };
