@@ -583,6 +583,10 @@
         {
           "threshold": 1000.0,
           "multiplier": 1.1
+        },
+        {
+          "threshold": 4000.0,
+          "multiplier": 1.05
         }
       ],
       "tsawelding": [
@@ -680,11 +684,11 @@
         },
         {
           "threshold": 99.0,
-          "multiplier": 1.18
+          "multiplier": 1.12
         },
         {
           "threshold": 199.0,
-          "multiplier": 1.16
+          "multiplier": 1.1
         },
         {
           "threshold": 500.0,

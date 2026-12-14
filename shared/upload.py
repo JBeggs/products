@@ -1068,7 +1068,8 @@ def upload_product(
     }
     if data.get("compare_at_price"):
         payload["compare_at_price"] = str(data["compare_at_price"])
-    cost_price = _crm_cost_price(data, supplier_slug)
+
+    cost_price = _crm_cost_price(data, company_slug)
     if cost_price is not None:
         payload["cost_price"] = cost_price
     # Derive supplier_slug: prefer bundle_source; when output_dir is company-scoped (path/.../companies/xxx), use parent of scraped dir
