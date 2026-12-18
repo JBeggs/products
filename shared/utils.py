@@ -38,8 +38,15 @@ def calculate_supplier_cost(
     return round(base_cost, 2)
 
 
+MINIMUM_MARKUP_MULTIPLIER = 1.05
+DELIVERY_IN_PRICE_ENABLED = True
+
+
 def apply_tiered_markup(sale_price_cents: int, supplier_slug: str | None = None, company_slug: str | None = None) -> float:
-    """Apply tiered markup over supplier cost. Returns sell price in ZAR. company_slug for company-scoped tiers (or from scrape context)."""
+    """Apply tiered markup over supplier cost. Returns sell price in ZAR. company_slug for company-scoped tiers (or from scrape context).
+
+    Enforces a price floor: selling price will never be below cost × MINIMUM_MARKUP_MULTIPLIER (1.05).
+    """
     from shared.config import get_tier_multipliers, get_scrape_company_slug
 
     cs = company_slug if company_slug is not None else get_scrape_company_slug()
@@ -50,11 +57,77 @@ def apply_tiered_markup(sale_price_cents: int, supplier_slug: str | None = None,
             f"No pricing tiers configured for supplier {supplier_slug!r}. "
             "Configure tiers in the scraper page (Tiered markup section) before scraping."
         )
+
+    sell_price = None
     for threshold, mult in tiers:
         if cost < threshold:
-            return round(cost * mult, 2)
-    _, last_mult = tiers[-1]
-    return round(cost * last_mult, 2)
+            sell_price = round(cost * mult, 2)
+            break
+    if sell_price is None:
+        _, last_mult = tiers[-1]
+        sell_price = round(cost * last_mult, 2)
+
+    floor_price = round(cost * MINIMUM_MARKUP_MULTIPLIER, 2)
+    if sell_price < floor_price:
+        sell_price = floor_price
+    return sell_price
+
+
+def calculate_full_pricing(
+    sale_price_cents: int,
+    supplier_slug: str | None = None,
+    company_slug: str | None = None,
+    include_delivery: bool | None = None,
+) -> dict:
+    """Calculate complete product pricing including tiered markup and optional delivery.
+
+    Args:
+        sale_price_cents: Source price in cents (ZAR × 100).
+        supplier_slug: Supplier for tier/delivery lookup.
+        company_slug: Company for company-scoped tiers.
+        include_delivery: Whether to bake delivery into sell price.
+                         Defaults to DELIVERY_IN_PRICE_ENABLED when None.
+
+    Returns:
+        Dict with:
+        - price: Final sell price (with delivery baked in if applicable)
+        - cost: Supplier cost (with import uplift if applicable)
+        - source_price: Original source price in ZAR
+        - compare_at_price: Suggested compare-at price
+        - delivery_amount: Delivery added to price (0 if free/no delivery)
+        - delivery_included_in_price: Whether delivery was baked in
+    """
+    from shared.config import add_delivery_to_price, get_scrape_company_slug
+
+    cs = company_slug if company_slug is not None else get_scrape_company_slug()
+    should_include_delivery = include_delivery if include_delivery is not None else DELIVERY_IN_PRICE_ENABLED
+
+    cost = calculate_supplier_cost(sale_price_cents, supplier_slug, cs)
+    base_sell_price = apply_tiered_markup(sale_price_cents, supplier_slug, cs)
+    source_price = sale_price_cents / 100
+
+    delivery_amount = 0.0
+    delivery_included = False
+    final_price = base_sell_price
+
+    if should_include_delivery and supplier_slug:
+        final_price, delivery_amount = add_delivery_to_price(
+            base_sell_price,
+            supplier_slug,
+            cost_price_zar=source_price,
+        )
+        delivery_included = delivery_amount > 0
+
+    compare_at_price = get_compare_at_price(final_price)
+
+    return {
+        "price": final_price,
+        "cost": round(cost, 2),
+        "source_price": round(source_price, 2),
+        "compare_at_price": compare_at_price,
+        "delivery_amount": delivery_amount,
+        "delivery_included_in_price": delivery_included,
+    }
 
 
 def slugify(text: str) -> str:

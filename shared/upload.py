@@ -156,7 +156,17 @@ def _resolve_free_delivery_threshold(data: dict, supplier_delivery: dict | None)
 
 
 def _crm_supplier_flat_delivery_cost(data: dict, supplier_delivery: dict | None) -> str | None:
-    """Value for Django ``supplier_delivery_cost`` — only scraper ``delivery_cost`` + optional JSON override."""
+    """Value for Django ``supplier_delivery_cost``.
+
+    When ``delivery_included_in_price`` is True, delivery is already baked into
+    the selling price so CRM ``supplier_delivery_cost`` should be 0 to avoid
+    double-charging customers at checkout.
+
+    Otherwise, returns scraper ``delivery_cost`` + optional JSON override.
+    """
+    if data.get("delivery_included_in_price"):
+        return "0"
+
     override = data.get("supplier_delivery_cost")
     if override is not None and override != "":
         norm = _normalize_non_negative_decimal(override)
@@ -1068,10 +1078,9 @@ def upload_product(
     }
     if data.get("compare_at_price"):
         payload["compare_at_price"] = str(data["compare_at_price"])
-    cost_price = _crm_cost_price(data, supplier_slug)
-    if cost_price is not None:
-        payload["cost_price"] = cost_price
-    # Derive supplier_slug: prefer bundle_source; when output_dir is company-scoped (path/.../companies/xxx), use parent of scraped dir
+    # Derive supplier_slug first: prefer bundle_source; when output_dir is company-scoped
+    # (path/.../companies/xxx), use parent of scraped dir. This must happen BEFORE
+    # _crm_cost_price() so import suppliers get the right source price key.
     if bundle_source:
         supplier_slug = bundle_source
     elif output_dir:
@@ -1082,6 +1091,9 @@ def upload_product(
             supplier_slug = output_dir.parent.name
     else:
         supplier_slug = ""
+    cost_price = _crm_cost_price(data, supplier_slug)
+    if cost_price is not None:
+        payload["cost_price"] = cost_price
     if _is_gumtree_source(supplier_slug):
         ok, missing = _validate_gumtree_pickup_origin(data)
         if not ok:
