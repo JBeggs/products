@@ -1,0 +1,4 @@
+# Grandchicks — product URLs (one per line), or browse and Save in the UI.
+# Store: https://grandchicks.com/
+# Shopify JSON feed: https://grandchicks.com/products.json
+

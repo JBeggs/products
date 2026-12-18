@@ -375,6 +375,22 @@ SUPPLIERS: dict[str, SupplierInfo] = {
         urls_file=_path("manual/urls.txt"),
         supports_interactive=False,
     ),
+    "impalavleis": SupplierInfo(
+        slug="impalavleis",
+        display_name="Impala Vleis Brits",
+        module_name="impalavleis.scrape_impalavleis",
+        output_dir=_path("impalavleis/scraped"),
+        urls_file=_path("impalavleis/urls.txt"),
+        supports_interactive=True,
+    ),
+    "grandchicks": SupplierInfo(
+        slug="grandchicks",
+        display_name="Grandchicks",
+        module_name="grandchicks.scrape_grandchicks",
+        output_dir=_path("grandchicks/scraped"),
+        urls_file=_path("grandchicks/urls.txt"),
+        supports_interactive=True,
+    ),
 }
 
 

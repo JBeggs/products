@@ -723,6 +723,50 @@
         "threshold": null,
         "multiplier": 1.15
       }
+    ],
+    "impalavleis": [
+      {
+        "threshold": 30.0,
+        "multiplier": 1.25
+      },
+      {
+        "threshold": 99.0,
+        "multiplier": 1.2
+      },
+      {
+        "threshold": 199.0,
+        "multiplier": 1.18
+      },
+      {
+        "threshold": 500.0,
+        "multiplier": 1.15
+      },
+      {
+        "threshold": null,
+        "multiplier": 1.12
+      }
+    ],
+    "grandchicks": [
+      {
+        "threshold": 30.0,
+        "multiplier": 1.25
+      },
+      {
+        "threshold": 99.0,
+        "multiplier": 1.2
+      },
+      {
+        "threshold": 199.0,
+        "multiplier": 1.18
+      },
+      {
+        "threshold": 500.0,
+        "multiplier": 1.15
+      },
+      {
+        "threshold": null,
+        "multiplier": 1.12
+      }
     ]
   },
   "supplier_delivery": {
@@ -795,6 +839,14 @@
       "free_delivery_threshold": 1050.0,
       "delivery_cost": 150.0,
       "delivery_time": "3 weeks"
+    },
+    "impalavleis": {
+      "delivery_time": "2 days notice (Mon-Fri Brits & Hartbeespoort)",
+      "free_delivery_threshold": 475.0,
+      "delivery_cost": 79.0
+    },
+    "grandchicks": {
+      "delivery_time": "Brits & Hartbeespoort delivery"
     }
   },
   "company_tiers": {
@@ -1345,7 +1397,9 @@
       "elanas",
       "nativechild",
       "blackafrican",
-      "cosmeticconnection"
+      "cosmeticconnection",
+      "impalavleis",
+      "grandchicks"
     ],
     "plant-sanctuary": [
       "temu",
@@ -1457,7 +1511,9 @@
     "takealot": "general",
     "myrunway": "clothing",
     "game": "general",
-    "shein": "import"
+    "shein": "import",
+    "impalavleis": "frozen-meat",
+    "grandchicks": "frozen-meat"
   },
   "company_import_cost_multiplier": {
     "past-and-present": {

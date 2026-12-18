@@ -1,0 +1,4 @@
+# Impala Vleis Brits — product URLs (one per line), or browse and Save in the UI.
+# Store: https://shop.impalavleis.co.za/
+# WooCommerce Store API: https://shop.impalavleis.co.za/wp-json/wc/store/v1/products
+

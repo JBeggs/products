@@ -30,6 +30,7 @@ SUPPLIERS_USING_TIERED_MARKUP = frozenset({
     "northernbolt", "builders", "dailydiscounts", "soundselect", "tsawelding", "gimmeonline",
     "nativechild", "blackafrican", "cosmeticconnection",
     "ahm", "outdoorandvelocity", "buythis", "vinylcutters", "shein", "electromann", "robotics", "communica",
+    "impalavleis", "grandchicks",
 })
 
 # Default tier multipliers: (threshold_cents/100 = R, multiplier)

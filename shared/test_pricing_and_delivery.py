@@ -201,5 +201,81 @@ class RealSupplierDeliveryTests(unittest.TestCase):
         self.assertIsInstance(threshold_only, list)
 
 
+class FrozenMeatSupplierTests(unittest.TestCase):
+    """Tests for impalavleis and grandchicks supplier configurations."""
+
+    def test_impalavleis_in_tiered_suppliers(self):
+        """impalavleis should be in SUPPLIERS_USING_TIERED_MARKUP."""
+        self.assertIn("impalavleis", SUPPLIERS_USING_TIERED_MARKUP)
+
+    def test_grandchicks_in_tiered_suppliers(self):
+        """grandchicks should be in SUPPLIERS_USING_TIERED_MARKUP."""
+        self.assertIn("grandchicks", SUPPLIERS_USING_TIERED_MARKUP)
+
+    def test_impalavleis_has_tiers(self):
+        """impalavleis should have configured tiers in scraper_config.json."""
+        tiers = get_tier_multipliers("impalavleis")
+        self.assertTrue(tiers, "impalavleis should have tiers configured")
+        self.assertGreater(len(tiers), 0)
+
+    def test_grandchicks_has_tiers(self):
+        """grandchicks should have configured tiers in scraper_config.json."""
+        tiers = get_tier_multipliers("grandchicks")
+        self.assertTrue(tiers, "grandchicks should have tiers configured")
+        self.assertGreater(len(tiers), 0)
+
+    def test_impalavleis_delivery_config(self):
+        """impalavleis should have correct delivery configuration."""
+        delivery = get_supplier_delivery("impalavleis")
+        self.assertEqual(delivery.get("free_delivery_threshold"), 475.0)
+        self.assertEqual(delivery.get("delivery_cost"), 79.0)
+        self.assertIn("Brits", delivery.get("delivery_time", ""))
+
+    def test_grandchicks_delivery_config(self):
+        """grandchicks should have delivery_time configured (cost TBD)."""
+        delivery = get_supplier_delivery("grandchicks")
+        self.assertIn("Brits", delivery.get("delivery_time", ""))
+
+    def test_impalavleis_in_louisa_company_suppliers(self):
+        """impalavleis should be configured for louisa storefront."""
+        cfg = load_scraper_config()
+        louisa_suppliers = cfg.get("company_suppliers", {}).get("louisa", [])
+        self.assertIn("impalavleis", louisa_suppliers)
+
+    def test_grandchicks_in_louisa_company_suppliers(self):
+        """grandchicks should be configured for louisa storefront."""
+        cfg = load_scraper_config()
+        louisa_suppliers = cfg.get("company_suppliers", {}).get("louisa", [])
+        self.assertIn("grandchicks", louisa_suppliers)
+
+    def test_impalavleis_category_is_frozen_meat(self):
+        """impalavleis should have frozen-meat category."""
+        cfg = load_scraper_config()
+        categories = cfg.get("supplier_categories", {})
+        self.assertEqual(categories.get("impalavleis"), "frozen-meat")
+
+    def test_grandchicks_category_is_frozen_meat(self):
+        """grandchicks should have frozen-meat category."""
+        cfg = load_scraper_config()
+        categories = cfg.get("supplier_categories", {})
+        self.assertEqual(categories.get("grandchicks"), "frozen-meat")
+
+    def test_impalavleis_tiers_all_positive_margin(self):
+        """All impalavleis tier multipliers should produce positive margin (>= 1.0)."""
+        cfg = load_scraper_config()
+        tiers = cfg.get("supplier_tiers", {}).get("impalavleis", [])
+        for tier in tiers:
+            mult = tier.get("multiplier", 1.0)
+            self.assertGreaterEqual(mult, 1.0, f"impalavleis tier has bad multiplier: {tier}")
+
+    def test_grandchicks_tiers_all_positive_margin(self):
+        """All grandchicks tier multipliers should produce positive margin (>= 1.0)."""
+        cfg = load_scraper_config()
+        tiers = cfg.get("supplier_tiers", {}).get("grandchicks", [])
+        for tier in tiers:
+            mult = tier.get("multiplier", 1.0)
+            self.assertGreaterEqual(mult, 1.0, f"grandchicks tier has bad multiplier: {tier}")
+
+
 if __name__ == "__main__":
     unittest.main()
