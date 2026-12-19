@@ -16,6 +16,7 @@ from shared.dom_product_extract import goods_id_from_url
 from shared.scraped_image import save_scraped_gallery_image
 from shared.utils import (
     apply_tiered_markup,
+    calculate_full_pricing,
     calculate_supplier_cost,
     clean_description,
     first_n_words,
@@ -226,9 +227,7 @@ def build_and_save_product(
         except Exception:
             return None
 
-    sell_price = apply_tiered_markup(sale_price_cents, supplier_slug)
-    cost = calculate_supplier_cost(sale_price_cents, supplier_slug)
-    compare_at_price = get_compare_at_price(sell_price)
+    pricing = calculate_full_pricing(sale_price_cents, supplier_slug)
     sale_zar = sale_price_zar if sale_price_zar is not None else (sale_price_cents / 100)
 
     product_json = {
@@ -236,9 +235,9 @@ def build_and_save_product(
         "name": name,
         "description": description,
         "short_description": short_desc,
-        "price": sell_price,
-        "compare_at_price": compare_at_price,
-        "cost": round(cost, 2),
+        "price": pricing["price"],
+        "compare_at_price": pricing["compare_at_price"],
+        "cost": pricing["cost"],
         source_price_key: sale_zar,
         "images": image_files,
         "variants": variants,
@@ -247,6 +246,8 @@ def build_and_save_product(
         "status": "active",
         "tags": tags,
         "goods_id": goods_id,
+        "delivery_included_in_price": pricing["delivery_included_in_price"],
+        "delivery_amount": pricing["delivery_amount"],
     }
     products.append(product_json)
     save_products(output_dir, products, hostname_substring, urls_header)

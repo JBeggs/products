@@ -30,6 +30,7 @@ SUPPLIERS_USING_TIERED_MARKUP = frozenset({
     "northernbolt", "builders", "dailydiscounts", "soundselect", "tsawelding", "gimmeonline",
     "nativechild", "blackafrican", "cosmeticconnection",
     "ahm", "outdoorandvelocity", "buythis", "vinylcutters", "shein", "electromann", "robotics", "communica",
+    "impalavleis", "grandchicks",
 })
 
 # Default tier multipliers: (threshold_cents/100 = R, multiplier)
@@ -435,13 +436,43 @@ def get_supplier_delivery(slug: str) -> dict:
     return supplier_delivery.get(slug) or {}
 
 
-def add_delivery_to_price(sell_price_zar: float, supplier_slug: str) -> float:
-    """Add delivery cost to sell price if configured. Returns price in ZAR."""
+def add_delivery_to_price(
+    sell_price_zar: float,
+    supplier_slug: str,
+    cost_price_zar: float | None = None,
+) -> tuple[float, float]:
+    """Add delivery cost to sell price based on supplier's delivery config.
+
+    Uses threshold-aware logic:
+    - If cost_price >= free_delivery_threshold, delivery is free (add R0).
+    - Otherwise, if delivery_cost is configured, add that amount.
+    - If neither is set, no delivery is added.
+
+    Args:
+        sell_price_zar: The calculated selling price (before delivery).
+        supplier_slug: Supplier identifier for config lookup.
+        cost_price_zar: The cost/source price to compare against threshold.
+                       When None, uses sell_price_zar for threshold comparison.
+
+    Returns:
+        Tuple of (final_price_with_delivery, delivery_amount_added).
+    """
     d = get_supplier_delivery(supplier_slug)
-    dc = d.get("delivery_cost")
-    if dc is not None and dc > 0:
-        return round(sell_price_zar + dc, 2)
-    return sell_price_zar
+    if not d:
+        return sell_price_zar, 0.0
+
+    free_threshold = d.get("free_delivery_threshold")
+    delivery_cost = d.get("delivery_cost")
+
+    compare_price = cost_price_zar if cost_price_zar is not None else sell_price_zar
+
+    if free_threshold is not None and compare_price >= free_threshold:
+        return sell_price_zar, 0.0
+
+    if delivery_cost is not None and delivery_cost > 0:
+        return round(sell_price_zar + delivery_cost, 2), round(delivery_cost, 2)
+
+    return sell_price_zar, 0.0
 
 
 def save_supplier_delivery(slug: str, data: dict) -> None:

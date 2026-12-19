@@ -50,3 +50,15 @@ Thumbs.db
 # Logs
 *.log
 logs/
+
+# Coverage / test artifacts
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+
+# Stray Node artifacts (empty lockfile)
+package-lock.json
+
+# Additional crawler DBs
+makro_crawler/makro_crawler.db
